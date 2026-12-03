@@ -1,0 +1,9 @@
+.godot/
+renders/*.avi
+renders/*.mp4
+*.import
+export/
+.env
+.env.*
+*.keystore
+*.pck

@@ -1,0 +1,12 @@
+{
+  "channel": "32sosayon",
+  "topic": "Probé IA local en mi portátil",
+  "format": "Short vertical · 30 s",
+  "original_contribution": "El modelo pequeño respondió, pero tardó más de lo esperado.",
+  "shots": [
+    {"seconds": 3, "kicker": "GANCHO", "title": "¿IA local en un PC modesto?", "narration": "Muestro el resultado primero."},
+    {"seconds": 8, "kicker": "PRUEBA REAL", "title": "Modelo pequeño", "narration": "Mide tiempo, RAM y qué tarea sí funciona."},
+    {"seconds": 8, "kicker": "RESULTADO", "title": "Útil con límites", "narration": "Explica qué no funcionó."},
+    {"seconds": 5, "kicker": "32SOSAYON", "title": "¿Qué probarías tú?", "narration": "Pregunta concreta."}
+  ]
+}
