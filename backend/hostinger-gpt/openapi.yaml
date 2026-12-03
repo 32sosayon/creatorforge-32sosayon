@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: CreatorForge Hostinger Bridge
+  version: 1.0.0
+  description: Safe bridge for voice commands from a Custom GPT to CreatorForge.
+servers:
+  - url: https://YOUR-DOMAIN.example/api
+paths:
+  /assistant.php:
+    get:
+      operationId: getHostingerStatus
+      summary: Check the CreatorForge bridge
+      security:
+        - assistantToken: []
+      parameters:
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [status]
+            default: status
+      responses:
+        "200":
+          description: Bridge status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+    post:
+      operationId: sendCreatorForgeAction
+      summary: Create a brief or queue a task for manual review
+      security:
+        - assistantToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/BriefRequest"
+                - $ref: "#/components/schemas/TaskRequest"
+      responses:
+        "200":
+          description: Brief created
+        "202":
+          description: Task queued for manual review
+        "400":
+          description: Invalid action
+components:
+  securitySchemes:
+    assistantToken:
+      type: apiKey
+      in: header
+      name: X-Assistant-Token
+  schemas:
+    Status:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        time:
+          type: string
+    BriefRequest:
+      type: object
+      required: [action, game, idea]
+      properties:
+        action:
+          type: string
+          enum: [create_content_brief]
+        game:
+          type: string
+        idea:
+          type: string
+    TaskRequest:
+      type: object
+      required: [action, task]
+      properties:
+        action:
+          type: string
+          enum: [queue_task]
+        task:
+          type: string

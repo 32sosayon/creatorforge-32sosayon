@@ -44,6 +44,11 @@ ese archivo a tu hosting, configura `OPENAI_API_KEY` como secreto privado del
 servidor y usa la URL HTTPS del endpoint en CreatorForge. La clave nunca entra
 en GitHub ni en Android. Consulta `backend/hostinger-gpt/README.md`.
 
+También se incluye `backend/hostinger-gpt/assistant.php` y su `openapi.yaml`
+para conectar una Custom GPT Action con la llamada de voz de ChatGPT. Permite
+consultar estado, crear briefs de juegos y dejar tareas para revisión manual;
+no ejecuta comandos peligrosos ni controla el servidor sin autorización.
+
 ## Ejecutar en Linux
 
 ```bash
