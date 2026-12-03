@@ -7,9 +7,10 @@ Está inspirada en herramientas creadas con Godot como GoZen, y en flujos de Com
 ## Qué hace hoy
 
 - Crea un storyboard con gancho, prueba, resultado y cierre.
+- Organiza videos de juegos: juego, enlace público de referencia y gameplay local.
 - Genera una portada PNG original desde la app.
 - Guarda un proyecto local y exporta el paquete Markdown.
-- Se conecta opcionalmente a Ollama o a un servidor compatible OpenAI para mejorar un gancho.
+- Se conecta opcionalmente a Ollama, GPT en Hostinger o cualquier servidor compatible OpenAI para mejorar un gancho.
 - En PC, renderiza el storyboard como Short vertical de Godot.
 - Incluye checklist de originalidad, derechos y divulgación de IA para YouTube.
 
@@ -22,6 +23,26 @@ Está inspirada en herramientas creadas con Godot como GoZen, y en flujos de Com
 | Windows / macOS | Proyecto Godot compatible; el render requiere Godot y opcionalmente FFmpeg |
 
 El teléfono no intenta ejecutar modelos grandes de imagen o video. Para IA visual pesada, conecta desde Android un PC propio con ComfyUI/Ollama a través de tu red local o VPN confiable.
+
+## Flujo recomendado para videos de juegos
+
+1. Escribe el juego o proyecto.
+2. Añade una idea concreta y tu resultado real.
+3. Si quieres, añade un enlace público de referencia; no hace falta vincular tu cuenta
+   de YouTube en esta primera versión.
+4. Indica dónde está tu gameplay grabado con OBS.
+5. Genera el storyboard, la portada y el paquete Markdown.
+6. Revisa derechos, música, clips y contenido generado antes de publicar.
+
+La aplicación no copia juegos ni videos de terceros. Los enlaces solo documentan
+referencias públicas.
+
+## GPT mediante Hostinger
+
+Se incluye `backend/hostinger-gpt/index.php`, un proxy PHP para Hostinger. Sube
+ese archivo a tu hosting, configura `OPENAI_API_KEY` como secreto privado del
+servidor y usa la URL HTTPS del endpoint en CreatorForge. La clave nunca entra
+en GitHub ni en Android. Consulta `backend/hostinger-gpt/README.md`.
 
 ## Ejecutar en Linux
 

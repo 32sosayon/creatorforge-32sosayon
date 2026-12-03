@@ -4,11 +4,15 @@ const SAVE_PATH := "user://creatorforge/storyboard.json"
 const ACCENTS := [Color("#70e1c1"), Color("#67b9ff"), Color("#ff7abf"), Color("#f4c95d")]
 
 var topic_input: LineEdit
+var game_input: LineEdit
+var reference_input: LineEdit
+var gameplay_input: LineEdit
 var insight_input: TextEdit
 var format_select: OptionButton
 var output: TextEdit
 var status: Label
 var endpoint_input: LineEdit
+var model_input: LineEdit
 var thumbnail_view: TextureRect
 var thumbnail_viewport: SubViewport
 var card: ThumbnailCard
@@ -91,6 +95,18 @@ func _build_ui() -> void:
 	topic_input = LineEdit.new()
 	topic_input.placeholder_text = "Ej.: probé IA local en mi portátil"
 	planner.add_child(topic_input)
+	planner.add_child(_label("Juego o proyecto", 13))
+	game_input = LineEdit.new()
+	game_input.placeholder_text = "Ej.: Minecraft, Godot o juego propio"
+	planner.add_child(game_input)
+	planner.add_child(_label("Enlace público de referencia (opcional)", 13))
+	reference_input = LineEdit.new()
+	reference_input.placeholder_text = "https://youtube.com/... o página del juego"
+	planner.add_child(reference_input)
+	planner.add_child(_label("Archivo de gameplay (opcional)", 13))
+	gameplay_input = LineEdit.new()
+	gameplay_input.placeholder_text = "Ruta local: /home/usuario/Videos/gameplay.mp4"
+	planner.add_child(gameplay_input)
 	planner.add_child(_label("Formato", 13))
 	format_select = OptionButton.new()
 	format_select.add_item("Short vertical · 30 s")
@@ -143,12 +159,17 @@ func _build_ui() -> void:
 	output.custom_minimum_size = Vector2(0, 260)
 	results.add_child(output)
 	results.add_child(_button("Exportar paquete Markdown", _export_markdown))
-	results.add_child(_button("Usar IA local para mejorar el gancho", _ask_ollama))
+	results.add_child(_button("Mejorar el gancho con GPT/IA", _ask_ollama))
 	endpoint_input = LineEdit.new()
-	endpoint_input.text = "http://127.0.0.1:11435/v1"
-	endpoint_input.placeholder_text = "URL Ollama / OpenAI compatible"
+	endpoint_input.text = "https://TU-DOMINIO-HOSTINGER.com/api/gpt.php"
+	endpoint_input.placeholder_text = "URL del backend GPT en Hostinger"
 	results.add_child(endpoint_input)
-	results.add_child(_label("Android: usa la IP local de tu PC, por ejemplo http://192.168.x.x:11435/v1. Nunca incrustes claves en la app.", 12))
+	model_input = LineEdit.new()
+	model_input.text = "gpt-4o-mini"
+	model_input.placeholder_text = "Modelo GPT"
+	results.add_child(model_input)
+	results.add_child(_label("El backend de Hostinger guarda la clave de OpenAI. La app nunca la guarda. Para Ollama, usa una URL /v1/chat/completions.", 12))
+	results.add_child(_label("Android puede llamar a Hostinger desde cualquier red. Para un PC local usa la IP del PC, no 127.0.0.1.", 12))
 
 	status = _label("Listo. La app no publica automáticamente ni promete monetización.", 13)
 	status.add_theme_color_override("font_color", Color("#b8c7da"))
@@ -177,6 +198,9 @@ func _project_from_inputs() -> Dictionary:
 	return {
 		"channel": "32sosayon",
 		"topic": topic,
+		"game": game_input.text.strip_edges(),
+		"reference_url": reference_input.text.strip_edges(),
+		"gameplay_path": gameplay_input.text.strip_edges(),
 		"format": format_select.get_item_text(format_select.selected),
 		"original_contribution": original,
 		"created_at": Time.get_datetime_string_from_system(),
@@ -198,7 +222,13 @@ func _create_storyboard() -> void:
 
 func _to_markdown(project: Dictionary) -> String:
 	var result := "# %s\n\n" % str(project["topic"])
-	result += "**Canal:** 32sosayon  \n**Formato:** %s\n\n" % str(project["format"])
+	result += "**Canal:** 32sosayon  \n**Formato:** %s\n" % str(project["format"])
+	result += "**Juego/proyecto:** %s  \n" % str(project.get("game", "No indicado"))
+	if not str(project.get("reference_url", "")).is_empty():
+		result += "**Referencia:** %s  \n" % str(project["reference_url"])
+	if not str(project.get("gameplay_path", "")).is_empty():
+		result += "**Gameplay:** %s  \n" % str(project["gameplay_path"])
+	result += "\n"
 	result += "## Storyboard\n"
 	for shot in project["shots"]:
 		result += "- **%s · %ss:** %s — %s\n" % [str(shot["kicker"]), str(shot["seconds"]), str(shot["title"]), str(shot["narration"])]
@@ -229,6 +259,9 @@ func _load_project() -> void:
 	if data is Dictionary:
 		latest_project = data
 		topic_input.text = str(data.get("topic", ""))
+		game_input.text = str(data.get("game", ""))
+		reference_input.text = str(data.get("reference_url", ""))
+		gameplay_input.text = str(data.get("gameplay_path", ""))
 		insight_input.text = str(data.get("original_contribution", ""))
 		_create_storyboard()
 		status.text = "Proyecto local recuperado."
@@ -256,7 +289,7 @@ func _ask_ollama() -> void:
 		return
 	var url := endpoint_input.text.strip_edges().trim_suffix("/")
 	var request := {
-		"model": "qwen3:0.6b",
+		"model": model_input.text.strip_edges(),
 		"messages": [{"role": "user", "content": "En español, mejora este gancho de YouTube sin clickbait engañoso, máximo 18 palabras: " + topic_input.text}],
 		"temperature": 0.7,
 		"max_tokens": 80
