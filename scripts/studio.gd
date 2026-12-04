@@ -1,5 +1,6 @@
 extends Control
 
+const CardScript = preload("res://scripts/thumbnail_card.gd")
 const ComfyImage = preload("res://scripts/comfy_image.gd")
 const SAVE_PATH := "user://creatorforge/storyboard.json"
 const ACCENTS := [Color("#70e1c1"), Color("#67b9ff"), Color("#ff7abf"), Color("#f4c95d")]
@@ -16,7 +17,7 @@ var endpoint_input: LineEdit
 var model_input: LineEdit
 var thumbnail_view: TextureRect
 var thumbnail_viewport: SubViewport
-var card: ThumbnailCard
+var card: CardScript
 var http: HTTPRequest
 var comfy: Node
 var comfy_origin: LineEdit
@@ -145,7 +146,7 @@ func _build_ui() -> void:
 	thumbnail_viewport.transparent_bg = false
 	thumbnail_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(thumbnail_viewport)
-	card = ThumbnailCard.new()
+	card = CardScript.new()
 	card.size = Vector2(1280, 720)
 	thumbnail_viewport.add_child(card)
 	thumbnail_view = TextureRect.new()
