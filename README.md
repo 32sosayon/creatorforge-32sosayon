@@ -8,7 +8,8 @@ Está inspirada en herramientas creadas con Godot como GoZen, y en flujos de Com
 
 - Crea un storyboard con gancho, prueba, resultado y cierre.
 - Organiza videos de juegos: juego, enlace público de referencia y gameplay local.
-- Genera una portada PNG original desde la app.
+- Genera una portada procedural PNG original desde la app, separada del generador IA.
+- Usa un ComfyUI propio en loopback para enviar un prompt y obtener un PNG generado de verdad.
 - Guarda un proyecto local y exporta el paquete Markdown.
 - Se conecta opcionalmente a Ollama, GPT en Hostinger o cualquier servidor compatible OpenAI para mejorar un gancho.
 - En PC, renderiza el storyboard como Short vertical de Godot.
@@ -22,7 +23,7 @@ Está inspirada en herramientas creadas con Godot como GoZen, y en flujos de Com
 | Android | Editor, storyboard, portada PNG y conexión opcional a una PC local |
 | Windows / macOS | Proyecto Godot compatible; el render requiere Godot y opcionalmente FFmpeg |
 
-El teléfono no intenta ejecutar modelos grandes de imagen o video. Para IA visual pesada, conecta desde Android un PC propio con ComfyUI/Ollama a través de tu red local o VPN confiable.
+El teléfono no intenta ejecutar modelos grandes de imagen o video. La integración de imagen de esta edición solo conecta ComfyUI en el mismo dispositivo por loopback; no abre puertos ni introduce conexiones a la LAN.
 
 ## Flujo recomendado para videos de juegos
 
@@ -69,9 +70,20 @@ El proyecto se guarda en `user://creatorforge/`. En Linux normalmente correspond
 
 Instala FFmpeg si quieres convertir el AVI de Godot a MP4.
 
+## Imagen IA mediante ComfyUI local (Linux/PC)
+
+1. Inicia tu ComfyUI ya instalado y mantenlo escuchando solo en loopback (por defecto, puerto 8188).
+2. Abre en ComfyUI un flujo estándar de Stable Diffusion con tu propio checkpoint. Exporta el **formato API**, no el JSON visual del editor. Esta primera versión admite los nodos base de un flujo simple: `CheckpointLoaderSimple`, `CLIPTextEncode`, `EmptyLatentImage`, `KSampler`, `VAEDecode` y un solo `SaveImage`; no admite nodos personalizados, CDN, imágenes de referencia ni lotes. Usa un máximo de 50 pasos y hasta 1536 px por lado.
+3. En CreatorForge abre **Imagen IA · ComfyUI local**, pega la ruta al archivo API, indica el ID de su `CLIPTextEncode` positivo (6 es solo un ejemplo) y escribe el prompt.
+4. Al pulsar **Generar y guardar PNG local**, CreatorForge envía el flujo solo a `127.0.0.1`. Consulta el historial y pide el PNG normal de salida con guardado local en `user://creatorforge/`. El botón **Exportar portada PNG** sigue exportando únicamente la plantilla de Godot.
+
+No se instala ComfyUI, modelos, claves ni un endpoint de 32sosayon. Para texto, configura tu servidor compatible con `/v1/chat/completions` y su ID de modelo, o una URL PHP explícita; no se enviará contenido hasta pulsar el botón correspondiente. Una LoRA de texto no es un generador de imagen.
+
+Prueba reproducible con PNG simulado, sin un checkpoint: `godot --headless --editor --import --quit && python3 tests/comfy_mock_smoke.py`.
+
 ## Android
 
-Abre el proyecto en Godot, crea un preset Android y habilita el permiso **Internet** si vas a conectar Ollama o ComfyUI. En el campo de endpoint usa la IP local de tu PC (por ejemplo `http://192.168.1.20:11435/v1`), no `127.0.0.1`.
+Abre el proyecto en Godot y crea un preset Android. No se verificó ComfyUI en Android; el botón exige un servicio en el mismo dispositivo. La integración de texto configurada aparte requiere el permiso **Internet**.
 
 No expongas Ollama o ComfyUI directamente a Internet. Usa una red confiable o VPN y autenticación delante del servicio si sales de la LAN.
 
@@ -84,7 +96,6 @@ CreatorForge no publica automáticamente ni usa técnicas para evadir políticas
 
 ## Próximas integraciones
 
-- Flujo ComfyUI seleccionable por el usuario para imágenes propias.
 - Importación de gameplay y montaje mediante FFmpeg en PC.
 - Subtítulos y análisis de ritmo con revisión manual.
 - Export presets oficiales para Android.
