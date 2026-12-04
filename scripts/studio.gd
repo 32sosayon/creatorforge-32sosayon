@@ -1,5 +1,6 @@
 extends Control
 
+const ComfyImage = preload("res://scripts/comfy_image.gd")
 const SAVE_PATH := "user://creatorforge/storyboard.json"
 const ACCENTS := [Color("#70e1c1"), Color("#67b9ff"), Color("#ff7abf"), Color("#f4c95d")]
 
@@ -17,11 +18,22 @@ var thumbnail_view: TextureRect
 var thumbnail_viewport: SubViewport
 var card: ThumbnailCard
 var http: HTTPRequest
+var comfy: Node
+var comfy_origin: LineEdit
+var comfy_workflow: LineEdit
+var comfy_node: LineEdit
+var comfy_prompt: LineEdit
+var comfy_view: TextureRect
+var comfy_button: Button
+var comfy_status: Label
 var latest_project: Dictionary = {}
 
 func _ready() -> void:
 	_build_ui()
 	_load_project()
+	comfy = ComfyImage.new()
+	add_child(comfy)
+	comfy.progress.connect(_set_comfy_status)
 
 func _panel() -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -127,7 +139,7 @@ func _build_ui() -> void:
 	var preview := VBoxContainer.new()
 	preview.add_theme_constant_override("separation", 9)
 	preview_panel.add_child(preview)
-	preview.add_child(_label("2. PORTADA GENERADA", 18))
+	preview.add_child(_label("2. PORTADA PROCEDURAL", 18))
 	thumbnail_viewport = SubViewport.new()
 	thumbnail_viewport.size = Vector2i(1280, 720)
 	thumbnail_viewport.transparent_bg = false
@@ -144,7 +156,8 @@ func _build_ui() -> void:
 	thumbnail_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.add_child(thumbnail_view)
 	preview.add_child(_button("Exportar portada PNG", _export_thumbnail))
-	preview.add_child(_label("La portada usa gráficos originales generados localmente. Para imágenes IA, conecta ComfyUI en una PC; no se incluye ningún modelo.", 12))
+	preview.add_child(_label("Plantilla dibujada en Godot, independiente de Imagen IA.", 12))
+	preview.add_child(_button("Imagen IA · ComfyUI local", _show_image_dialog))
 
 	var output_panel := _panel()
 	output_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,8 +174,7 @@ func _build_ui() -> void:
 	results.add_child(_button("Exportar paquete Markdown", _export_markdown))
 	results.add_child(_button("Mejorar el gancho con GPT/IA", _ask_ollama))
 	endpoint_input = LineEdit.new()
-	endpoint_input.text = "https://TU-DOMINIO-HOSTINGER.com/api/gpt.php"
-	endpoint_input.placeholder_text = "URL del backend GPT en Hostinger"
+	endpoint_input.placeholder_text = "URL HTTPS o /v1/chat/completions local"
 	results.add_child(endpoint_input)
 	model_input = LineEdit.new()
 	model_input.text = "gpt-4o-mini"
@@ -177,6 +189,71 @@ func _build_ui() -> void:
 	http = HTTPRequest.new()
 	add_child(http)
 	http.request_completed.connect(_on_ai_response)
+
+func _show_image_dialog() -> void:
+	var panel := AcceptDialog.new()
+	panel.title = "Imagen IA · solo ComfyUI en este equipo"
+	panel.ok_button_text = "Cerrar"
+	panel.exclusive = false
+	add_child(panel)
+	var form := VBoxContainer.new()
+	panel.add_child(form)
+	form.add_child(_label("Usa tu propio ComfyUI ya instalado. Solo se envía el prompt tras pulsar Generar."))
+	comfy_origin = LineEdit.new()
+	comfy_origin.text = "http://127.0.0.1:8188"
+	form.add_child(comfy_origin)
+	comfy_workflow = LineEdit.new()
+	comfy_workflow.placeholder_text = "Ruta al workflow en formato API (.json)"
+	form.add_child(comfy_workflow)
+	comfy_node = LineEdit.new()
+	comfy_node.text = "6"
+	comfy_node.placeholder_text = "ID del nodo de prompt positivo"
+	form.add_child(comfy_node)
+	comfy_prompt = LineEdit.new()
+	comfy_prompt.text = topic_input.text
+	comfy_prompt.placeholder_text = "Descripción de la imagen"
+	form.add_child(comfy_prompt)
+	comfy_view = TextureRect.new()
+	comfy_view.custom_minimum_size = Vector2(360, 200)
+	comfy_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	comfy_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	form.add_child(comfy_view)
+	comfy_button = _button("Generar y guardar PNG local", _generate_comfy)
+	form.add_child(comfy_button)
+	comfy_status = _label("En espera de una solicitud local.", 12)
+	form.add_child(comfy_status)
+	panel.close_requested.connect(panel.queue_free)
+	panel.confirmed.connect(panel.queue_free)
+	panel.popup_centered(Vector2i(575, 460))
+
+func _set_comfy_status(note: String) -> void:
+	status.text = note
+	if is_instance_valid(comfy_status):
+		comfy_status.text = note
+
+func _generate_comfy() -> void:
+	if comfy.busy:
+		_set_comfy_status("Ya hay una generación en curso.")
+		return
+	var button := comfy_button
+	var view := comfy_view
+	button.disabled = true
+	var result: Dictionary = await comfy.generate(comfy_origin.text, comfy_workflow.text, comfy_node.text.strip_edges(), comfy_prompt.text)
+	if is_instance_valid(button):
+		button.disabled = false
+	if result.has("error"):
+		_set_comfy_status(result.error)
+		return
+	var image: Image = result.image
+	if is_instance_valid(view):
+		view.texture = ImageTexture.create_from_image(image)
+	var outdir := "user://creatorforge"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(outdir))
+	var path := outdir + "/imagen-ia-%s.png" % Time.get_ticks_usec()
+	if image.save_png(path) == OK:
+		_set_comfy_status("PNG de ComfyUI guardado: " + ProjectSettings.globalize_path(path))
+	else:
+		_set_comfy_status("Imagen generada, pero no se pudo guardar el PNG.")
 
 func _project_from_inputs() -> Dictionary:
 	var topic := topic_input.text.strip_edges()
@@ -288,13 +365,18 @@ func _ask_ollama() -> void:
 		status.text = "Escribe primero un tema."
 		return
 	var url := endpoint_input.text.strip_edges().trim_suffix("/")
+	if not url.begins_with("https://") and not url.begins_with("http://"):
+		status.text = "Configura primero la URL de tu servidor de texto."
+		return
+	if not (url.ends_with("/chat/completions") or url.ends_with(".php")):
+		url += "/chat/completions"
 	var request := {
 		"model": model_input.text.strip_edges(),
 		"messages": [{"role": "user", "content": "En español, mejora este gancho de YouTube sin clickbait engañoso, máximo 18 palabras: " + topic_input.text}],
 		"temperature": 0.7,
 		"max_tokens": 80
 	}
-	var error := http.request(url + "/chat/completions", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(request))
+	var error := http.request(url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(request))
 	status.text = "Consultando IA local…" if error == OK else "No se pudo conectar. En Android usa la IP de tu PC, no 127.0.0.1."
 
 func _on_ai_response(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
