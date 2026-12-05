@@ -1,0 +1,14 @@
+platform,format,duration_s,window_h,metric,denominator_kind,pair,variant,numerator,denominator
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p1,A,24,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p1,B,31,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p2,A,27,60
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p2,B,33,60
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p3,A,24,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p3,B,26,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p4,A,23,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p4,B,27,50
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p5,A,23,45
+youtube,short,12,48,stayed_to_watch,classified_shorts_feed_outcomes,p5,B,25,45
+tiktok,vertical,12,48,full_watch,eligible_video_starts,p1,A,18,52
+tiktok,vertical,12,48,full_watch,eligible_video_starts,p1,B,19,47
+tiktok,vertical,18,48,full_watch,eligible_video_starts,p1,A,22,54
