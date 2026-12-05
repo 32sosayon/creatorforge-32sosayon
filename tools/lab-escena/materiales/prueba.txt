@@ -1,0 +1,1 @@
+256×256 RGB ×3; bordes periódicos; rugosidad 33–212/255; error máx. longitud normal 0.0060.
