@@ -1,0 +1,32 @@
+{
+  "entorno": "Linux local",
+  "casos": "dos preguntas cerradas de Ciudad 32",
+  "tareas": [
+    {
+      "rol": "gráficos",
+      "modelo": "coder-ligero",
+      "duracion_s": 59.536,
+      "respuesta": "A",
+      "esperada": "A",
+      "acierto": true,
+      "inicio_rel_s": 0.0,
+      "fin_rel_s": 59.536
+    },
+    {
+      "rol": "misión",
+      "modelo": "llama",
+      "duracion_s": 66.274,
+      "respuesta": "A",
+      "esperada": "C",
+      "acierto": false,
+      "inicio_rel_s": 0.0,
+      "fin_rel_s": 66.275
+    }
+  ],
+  "solape_inferencia_s": 59.535,
+  "memoria_inicial_mib": 3467,
+  "minimo_libre_mib": 3377,
+  "hilos_por_modelo": 1,
+  "nube": false,
+  "cambios_en_el_juego": false
+}
