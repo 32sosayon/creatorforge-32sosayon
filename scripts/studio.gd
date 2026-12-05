@@ -1,6 +1,7 @@
 extends Control
 
 const CardScript = preload("res://scripts/thumbnail_card.gd")
+const Studio32 = preload("res://scripts/studio32_adapter.gd")
 const ComfyImage = preload("res://scripts/comfy_image.gd")
 const SAVE_PATH := "user://creatorforge/storyboard.json"
 const ACCENTS := [Color("#70e1c1"), Color("#67b9ff"), Color("#ff7abf"), Color("#f4c95d")]
@@ -18,6 +19,8 @@ var model_input: LineEdit
 var thumbnail_view: TextureRect
 var thumbnail_viewport: SubViewport
 var card: CardScript
+var studio32_port: SpinBox
+var studio32_client: HTTPRequest
 var http: HTTPRequest
 var comfy: Node
 var comfy_origin: LineEdit
@@ -174,6 +177,21 @@ func _build_ui() -> void:
 	results.add_child(output)
 	results.add_child(_button("Exportar paquete Markdown", _export_markdown))
 	results.add_child(_button("Mejorar el gancho con GPT/IA", _ask_ollama))
+	if OS.has_feature("linux") or OS.has_feature("windows") or OS.has_feature("macos"):
+		results.add_child(_label("Studio 32 local: solo el tema, sin archivos ni enlaces de referencia.", 12))
+		var local_row := HBoxContainer.new()
+		results.add_child(local_row)
+		studio32_port = SpinBox.new()
+		studio32_port.min_value = 0
+		studio32_port.max_value = 65535
+		studio32_port.prefix = "Puerto "
+		studio32_port.get_line_edit().tooltip_text = "Escribe el puerto que muestra Studio 32."
+		local_row.add_child(studio32_port)
+		local_row.add_child(_button("Proponer gancho · Studio 32", _ask_studio32))
+		studio32_client = Studio32.new()
+		add_child(studio32_client)
+		studio32_client.studio_respuesta.connect(_on_studio32_response)
+
 	endpoint_input = LineEdit.new()
 	endpoint_input.placeholder_text = "URL HTTPS o /v1/chat/completions local"
 	results.add_child(endpoint_input)
@@ -360,6 +378,32 @@ func _export_markdown() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(_to_markdown(latest_project))
 	status.text = "Paquete Markdown guardado: %s" % path
+
+func _ask_studio32() -> void:
+	var topic := topic_input.text.strip_edges()
+	if topic.is_empty():
+		status.text = "Escribe primero el tema."
+		return
+	if studio32_port.value < 1024:
+		status.text = "Escribe el puerto que muestra Studio 32."
+		return
+	if topic.length() > 550:
+		status.text = "Resume el tema a 550 caracteres o menos."
+		return
+	var prompt := "Propón un gancho de YouTube en español, veraz, de máximo 18 palabras. Tema: " + topic
+	var result: Error = studio32_client.preguntar(int(studio32_port.value), prompt)
+	status.text = "Consultando Studio 32 en este equipo…" if result == OK else "Studio 32 está ocupado o no pudo iniciar la consulta."
+
+func _on_studio32_response(texto: String, ok: bool) -> void:
+	if not ok:
+		status.text = texto
+		return
+	var answer := texto.strip_edges()
+	if answer.is_empty():
+		status.text = "Studio 32 no devolvió una propuesta."
+		return
+	output.text += ("\n\n" if not output.text.is_empty() else "") + "Propuesta Studio 32 (revisar):\n" + answer
+	status.text = "Propuesta lista. No se cambió tu tema ni se publicó nada."
 
 func _ask_ollama() -> void:
 	if topic_input.text.strip_edges().is_empty():

@@ -103,3 +103,7 @@ CreatorForge no publica automáticamente ni usa técnicas para evadir políticas
 ## Licencia
 
 MIT.
+
+### Studio 32 local (opcional)
+
+En CreatorForge de escritorio, abre Studio 32 e introduce su puerto en **Paquete para YouTube**. **Proponer gancho · Studio 32** envía solo el tema a `127.0.0.1`, no los archivos de gameplay ni la referencia. La sugerencia queda para revisar; no sustituye el tema ni publica. No usa la opción de Android ni necesita un proveedor externo.
